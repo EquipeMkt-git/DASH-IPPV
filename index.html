@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030047">
+<meta name="robots" content="noindex, nofollow">
+<title>IPPV 2027 4blue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+</head>
+<body class="sem-login">
+<div id="gate" class="login" hidden><div class="login-caixa">
+  <div class="logo-escuro"><img src="https://equipemkt-git.github.io/DASH-PERPETUO/img/logo-4blue.png" alt="4blue Gestão Empresarial"></div>
+  <div class="faixa"></div>
+  <h1>Dash IPPV 2027</h1>
+  <p>Leads e vendas por cidade. Entre com sua conta @4blue.com.br.</p>
+  <div id="botao-google"></div>
+  <p class="erro" id="gateErr" role="alert"></p>
+</div></div>
+<aside class="sidebar" aria-label="Navegação">
+  <div class="sidebar-title"><div class="side-head"><div class="side-marca"><img src="https://equipemkt-git.github.io/DASH-PERPETUO/img/logo-4blue.png" alt="4blue Gestão Empresarial"><strong id="sideTitle">IPPV 2027</strong></div><button type="button" class="side-toggle" id="sideToggle" aria-label="Recolher menu" aria-expanded="true" title="Recolher menu">«</button></div><span class="sub">Meta Ads + inscritos<br>Leads e vendas por cidade</span></div>
+  <div class="menu-title">Menu principal</div>
+  <nav class="nav">
+    <button type="button" class="active" data-target="sales" title="Vendas"><span class="nav-icon">$</span><span class="nav-label">Vendas</span></button>
+    <button type="button" data-target="history" title="Histórico"><span class="nav-icon">↺</span><span class="nav-label">Histórico</span></button>
+  </nav>
+  <div class="sidebar-footer">Vendas = Hotmart aprovadas<br>Controles administrativos protegidos</div>
+</aside>
+
+<div id="loading" class="loading"><div class="loader"></div><div>Carregando dados...</div></div>
+
+<main class="app" id="app">
+  <header class="topbar" id="top">
+    <div class="brand"><h1 id="title">Imersão Plano Pra Vencer 2027</h1><p>Meta Ads + inscritos · N4_LEAD_20270127_METEORICO</p></div>
+    <div class="tgoals" id="goals" aria-label="Metas da campanha"></div>
+    <div class="header-actions">
+      <div id="trackBadge" class="track-badge" title="Leads cruzados com o Meta ÷ total de leads (respeita os filtros)">Leads rastreados<b>—</b></div>
+      <div id="updated" class="updated" aria-live="polite"></div>
+      <button class="btn" id="importBtn" type="button" hidden>Importar Meta Ads</button>
+      <button class="btn" id="authBtn" type="button">Entrar</button>
+      <button class="btn primary" id="refreshBtn" type="button">↻ Atualizar dados</button>
+    </div>
+  </header>
+
+  <div class="city-switch" role="tablist" aria-label="Cidade">
+    <button type="button" class="active" data-city="">Todas as cidades</button>
+    <button type="button" data-city="SP">São Paulo</button>
+    <button type="button" data-city="RJ">Rio de Janeiro</button>
+    <button type="button" data-city="CWB">Curitiba</button>
+    <button type="button" data-city="OUTROS" title="Leads sem campanha e com DDD fora das três cidades">Outros DDDs</button>
+  </div>
+  <div class="view-switch" role="tablist" aria-label="Visualização">
+    <button type="button" class="active" data-view="leads" role="tab">Leads</button>
+    <button type="button" data-view="sales" role="tab">Vendas</button>
+  </div>
+
+  <section class="filters" id="filters">
+    <div class="filter"><label for="since">Data inicial</label><input id="since" type="date"></div>
+    <div class="filter"><label for="until">Data final</label><input id="until" type="date"></div>
+    <div class="filter"><label for="campSearch">Buscar campanha</label><input id="campSearch" type="text" list="campList" autocomplete="off" placeholder="Digite o nome da campanha..."><datalist id="campList"></datalist></div>
+    <div class="filter"><label for="adsetFilter">Público / Conjunto</label><select id="adsetFilter"><option value="">Todos</option></select></div>
+    <div class="filter"><label for="adFilter">Anúncio</label><select id="adFilter"><option value="">Todos</option></select></div>
+    <div class="filter"><label for="pageFilter">Página</label><select id="pageFilter"><option value="">Todas</option></select></div>
+    <button class="reset" id="resetBtn" type="button">Limpar filtros</button>
+  </section>
+
+  <div id="hiddenLeads" class="notice" role="status" hidden></div>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <div id="importStatus" class="notice" role="status" hidden></div>
+
+  <section class="kpis" id="kpis" aria-label="Indicadores principais"></section>
+
+  <section class="grid" id="funnel">
+    <div class="panel">
+      <h2 class="panel-title">Investimento x CPL x Leads</h2>
+      <div class="panel-sub">Investimento, CPL, leads e MQL por dia</div>
+      <div class="chart-wrap"><canvas id="chart" role="img" aria-label="Evolução diária de investimento, CPL, leads e MQL"></canvas></div>
+      <p id="chartFallback" class="panel-sub" hidden>O gráfico não pôde ser carregado. Indicadores e tabelas continuam disponíveis.</p>
+    </div>
+    <div class="panel">
+      <h2 class="panel-title">Funil</h2>
+      <div class="panel-sub">Jornada até o lead qualificado</div>
+      <div id="funnelBox" class="funnel"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="details">
+    <h2 class="panel-title">Detalhamento</h2>
+    <div class="panel-sub" id="detailSub">Compare a performance por campanha, público, anúncio ou página</div>
+    <div class="detail-controls">
+      <div class="tabs" role="tablist" aria-label="Detalhar por">
+        <button class="tab active" type="button" data-level="campaign">Campanha</button>
+        <button class="tab" type="button" data-level="adset">Público / Conjunto</button>
+        <button class="tab" type="button" data-level="ad">Anúncio</button>
+        <button class="tab" type="button" data-level="page">Página</button>
+      </div>
+      <div class="dfield"><span class="field-label">Buscar</span><input id="tableSearch" class="search" type="search" placeholder="Buscar..."></div>
+      <div class="dfield" id="statusWrap"><span class="field-label">Status</span>
+        <select id="statusFilter" class="select"><option value="all">Todos</option><option value="active">Ativos</option><option value="paused">Desativados</option><option value="limited">Não entregando</option></select>
+      </div>
+    </div>
+    <div id="crumb" class="crumb" hidden></div>
+    <div class="table-wrap"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+  </section>
+
+  <section class="panel" id="cityPanel" style="margin:16px 0">
+    <h2 class="panel-title">Resumo por cidade</h2>
+    <div class="panel-sub">Período do filtro de datas. Clique na cidade para filtrar o painel inteiro. Sem rastreio de campanha, a cidade vem do DDD.</div>
+    <div class="table-wrap"><table style="min-width:760px"><thead><tr><th>Cidade</th><th>Investimento</th><th>Visualizações da página</th><th>Leads</th><th>Só pelo DDD</th><th>CPL</th><th>MQL</th><th>Custo por MQL</th><th>Conversão da página</th></tr></thead><tbody id="cityBody"></tbody></table></div>
+  </section>
+
+  <section class="decision" id="decision" style="margin-top:16px">
+    <div class="card">
+      <div class="head-row"><div><h3>Resumo executivo</h3><div class="sub">Leitura automática do período selecionado</div></div><button type="button" class="mini" id="goalsBtn">Definir metas</button></div>
+      <div id="summary" class="summary">Calculando...</div>
+      <div id="pills" class="pills"></div>
+    </div>
+    <div class="card"><h3>Alertas e oportunidades</h3><div class="sub">Pontos que merecem atenção agora</div><div id="alerts" class="alerts"></div></div>
+  </section>
+
+  <!-- ===== VENDAS (seção independente: dados, datas e botões próprios) ===== -->
+  <section class="panel sales" id="sales">
+    <div class="sales-head">
+      <div>
+        <h2 class="panel-title">Vendas</h2>
+        <div class="panel-sub" id="vSub">Hotmart x Meta Ads da campanha N4_LEAD_20270127_METEORICO. O produto da Hotmart ainda não foi definido.</div>
+      </div>
+      <button class="btn" id="vImportBtn" type="button">Importar Meta vendas</button>
+    </div>
+    <div class="sales-filters">
+      <div class="filter"><label for="vSince">Data inicial</label><input id="vSince" type="date"></div>
+      <div class="filter"><label for="vUntil">Data final</label><input id="vUntil" type="date"></div>
+      <button class="reset" id="vResetBtn" type="button">Limpar filtros</button>
+    </div>
+    <div id="vNotice" class="notice" role="status" hidden></div>
+    <div class="kpis" id="vKpis" aria-label="Indicadores de vendas"></div>
+    <div class="grid">
+      <div class="sales-chart" style="margin-bottom:0">
+        <h3 class="panel-title">Vendas, Investimento e CPA por dia</h3>
+        <div class="panel-sub">Barras: vendas de anúncios por dia (eixo direito). Linhas: investimento e CPA do dia (investimento ÷ vendas) em R$ (eixo esquerdo)</div>
+        <div class="chart-wrap"><canvas id="vChart" role="img" aria-label="Vendas, investimento e CPA por dia da campanha de vendas"></canvas></div>
+      </div>
+      <div class="sales-chart" style="margin-bottom:0">
+        <h3 class="panel-title">Funil de vendas</h3>
+        <div class="panel-sub">Jornada da campanha de vendas no Meta até a venda (SCK de anúncio)</div>
+        <div id="vFunnel" class="funnel"></div>
+        <div id="vFunnelFoot" class="panel-sub" style="margin:12px 0 0;text-align:center"></div>
+      </div>
+    </div>
+    <div class="detail-controls">
+      <div class="tabs" role="tablist" aria-label="Detalhar vendas por">
+        <button class="vtab active" type="button" data-vlevel="campaign">Campanha</button>
+        <button class="vtab" type="button" data-vlevel="adset">Público / Conjunto</button>
+        <button class="vtab" type="button" data-vlevel="ad">Anúncio</button>
+      </div>
+      <div class="dfield"><span class="field-label">Buscar</span><input id="vSearch" class="search" type="search" placeholder="Buscar..."></div>
+      <div class="dfield"><span class="field-label">Status</span>
+        <select id="vStatus" class="select"><option value="all">Todos</option><option value="active">Ativos</option><option value="paused">Desativados</option><option value="limited">Não entregando</option></select>
+      </div>
+    </div>
+    <div id="vCrumb" class="crumb" hidden></div>
+    <div class="table-wrap"><table><thead><tr id="vthead"></tr></thead><tbody id="vtbody"></tbody></table></div>
+    <div id="vNote" class="panel-sub" style="margin:10px 0 0"></div>
+    <div class="sales-chart" style="margin-top:16px">
+      <h3 class="panel-title">Vendas por SCK</h3>
+      <div class="panel-sub">Vendas aprovadas no período por SCK do link de checkout, com visitantes e idas ao checkout de cada página no teste da Arena</div>
+      <div class="table-wrap" style="max-height:none"><table style="min-width:1300px"><thead><tr><th>SCK</th><th>Página (Arena)</th><th>Visitantes únicos</th><th>Idas ao checkout</th><th>Taxa de ida ao checkout</th><th>Vendas</th><th>Taxa de compra</th><th>Compra ÷ checkout</th><th>OB Kit</th><th>OB Gravação</th><th>Conversão OB</th><th>Faturamento</th><th>% do faturamento</th><th>Ticket médio</th><th>Reembolsos</th></tr></thead><tbody id="vSckBody"></tbody></table></div>
+      <div id="vArenaNote" class="panel-sub" style="margin:10px 0 0"></div>
+    </div>
+    <details class="diag"><summary>Conferência das vendas</summary><ul id="vDiag"><li>Aguardando dados.</li></ul></details>
+  </section>
+
+  <details class="panel diag" id="leadDiag"><summary>Conferência dos dados e da correspondência</summary><ul id="diag"><li>Aguardando dados.</li></ul></details>
+
+  <section class="panel" id="history">
+    <h2 class="panel-title">Histórico de alterações</h2>
+    <div class="panel-sub">Registro de status e orçamento alterados pelo dashboard</div>
+    <div class="table-wrap" style="max-height:340px"><table class="history-table"><thead><tr><th>Data / hora</th><th>Usuário</th><th>Entidade</th><th>Ação</th><th>Antes</th><th>Depois</th></tr></thead><tbody id="historyBody"><tr><td colspan="6" class="empty">Entre no acesso administrativo para carregar o histórico.</td></tr></tbody></table></div>
+  </section>
+
+  <footer class="footer">Vendas = transações aprovadas na Hotmart (webhook), separadas pelo SCK do checkout. Investimento = Meta Ads da campanha de vendas.<br>"Atualizar dados" relê a planilha. "Importar Meta vendas" busca os últimos 7 dias na API e atualiza a Central de tráfego. Atualização automática: Meta a cada hora, vendas a cada minuto.</footer>
+</main>
+
+<!-- login -->
+<div class="modal" id="loginModal" hidden>
+  <form class="dialog" id="loginForm" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <h2 id="loginTitle">Acesso administrativo</h2>
+    <p>Entre para ativar/desativar campanhas, públicos e anúncios, alterar orçamento, importar Meta e definir metas.</p>
+    <div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" required></div>
+    <div id="loginErr" class="err" role="alert"></div>
+    <div class="actions"><button class="btn" type="button" id="loginCancel">Cancelar</button><button class="btn primary" type="submit" id="loginSubmit">Entrar</button></div>
+    <div id="sessionInfo" style="margin-top:10px;padding-top:12px;border-top:1px solid #1d2027;color:var(--dim);font-size:10px" hidden></div>
+  </form>
+</div>
+
+<!-- metas -->
+<div class="modal" id="goalModal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="goalTitle">
+    <h2 id="goalTitle">Metas de performance</h2>
+    <p>Referências usadas no score, nas ações recomendadas e nos alertas.</p>
+    <div class="goal-grid">
+      <div class="field"><label for="gCpl">CPL máximo (R$)</label><input id="gCpl" type="number" min="0" step="0.01"></div>
+      <div class="field"><label for="gMql">Taxa de MQL mínima (%)</label><input id="gMql" type="number" min="0" step="0.01"></div>
+      <div class="field"><label for="gCtr">CTR mínimo (%)</label><input id="gCtr" type="number" min="0" step="0.01"></div>
+      <div class="field"><label for="gConv">Conversão da página mínima (%)</label><input id="gConv" type="number" min="0" step="0.01"></div>
+      <div class="field"><label for="gConn">Connect Rate mínimo (%)</label><input id="gConn" type="number" min="0" step="0.01"></div>
+      <div class="field"><label for="gMin">Gasto mínimo para avaliar (R$)</label><input id="gMin" type="number" min="0" step="0.01"></div>
+    </div>
+    <div id="goalErr" class="err" role="alert"></div>
+    <div class="actions"><button class="btn" type="button" id="goalCancel">Cancelar</button><button class="btn primary" type="button" id="goalSave">Salvar metas</button></div>
+  </div>
+</div>
+<script src="config.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
